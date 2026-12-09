@@ -52,6 +52,7 @@ async function ntfy(body) {
 
 for (const n of nightPlans(slots, ECO_SLOTS, now)) {
   if (!n.complete || state.notified[n.key]) continue;
+  if (!TOPIC) { console.log(`Night ${n.key}: NTFY_TOPIC secret not set, no notifications sent`); continue; }
   const w = n.best, any = bestAnytime(slots, ECO_SLOTS, now);
   const d = delayAdvice(w.start, now);
   let msg = `Best Eco run tonight: ${hhmm(w.start)}–${hhmm(w.end)}, avg ${c(w.avg)} c/kWh.`;
