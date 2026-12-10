@@ -2,7 +2,7 @@ name: Update prices
 
 on:
   schedule:
-    - cron: '7 * * * *'      # every hour (GitHub may run it a few minutes late)
+    - cron: '7 * * * *'      # backup only: GitHub runs these late or skips them; cron-job.org is the main timer
     - cron: '37 11-13 * * *' # extra runs when tomorrow's prices usually appear (UTC)
   workflow_dispatch:
   push:
@@ -52,12 +52,12 @@ jobs:
           fi
 
       - name: Publish page
-        if: steps.commit.outputs.changed == 'true' || github.event_name != 'schedule'
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
       - name: Deploy page
         id: deploy
-        if: steps.commit.outputs.changed == 'true' || github.event_name != 'schedule'
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'push'
         uses: actions/deploy-pages@v4
