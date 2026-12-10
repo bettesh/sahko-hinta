@@ -20,9 +20,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      publish: ${{ steps.commit.outputs.changed == 'true' || github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,7 +56,15 @@ jobs:
         with:
           path: .
 
+  # Separate job, as in GitHub's own Pages template: it starts only after the upload has finished.
+  deploy:
+    needs: update
+    if: needs.update.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Deploy page
         id: deploy
-        if: steps.commit.outputs.changed == 'true' || github.event_name == 'push'
         uses: actions/deploy-pages@v4
