@@ -41,12 +41,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-
 .extra div{display:flex;justify-content:space-between;gap:8px;padding:9px 0}
 .extra div+div{border-top:1px solid var(--line)}
 .extra b{font-family:'Space Grotesk',sans-serif;white-space:nowrap}
-/* chart */
-.chart{margin-top:22px}
-.chart h2{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
-.fig{position:relative;height:200px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.lo{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
-.lo b{color:var(--ink);font-family:'Space Grotesk',sans-serif}
+/* hourly table */
+.hours{margin-top:22px}
+.hours h2{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+table{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:14px}
+table{table-layout:fixed}
+th{font-size:12px;font-weight:600;color:var(--mute);text-align:right;padding:2px 7px}
+th.gap,td.gap{width:10px;padding:0}
+td{padding:3px 7px;text-align:right;font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.h{color:var(--mute);font-family:Inter,sans-serif;text-align:left;padding-left:2px}
+th:first-child,th:nth-child(5){width:26px}
+td.c{border-radius:6px}
+td.lo{font-weight:700;box-shadow:inset 0 0 0 2px var(--g)}
+td.past{opacity:.35}
+td.h.cur{color:var(--ink);font-weight:700}
+td.c.cur{box-shadow:inset 0 0 0 2px var(--ink)}
+.key{font-size:12px;color:var(--mute);margin-top:6px}
 /* settings + footer */
 details{margin-top:26px;border-top:1px solid var(--line);font-size:14px}
 summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
@@ -82,10 +92,10 @@ footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
     <div class="extra" id="dwExtra"></div>
   </div>
 
-  <section class="chart">
-    <h2>Today and tomorrow</h2>
-    <div class="fig"><svg id="chart" role="img" aria-label="Price chart, 15-minute slots"></svg></div>
-    <div class="lo" id="lo"></div>
+  <section class="hours">
+    <h2>Hourly average, c/kWh</h2>
+    <table><thead><tr><th></th><th>Today</th><th class="tmH">Tmrw</th><th class="gap"></th><th></th><th>Today</th><th class="tmH">Tmrw</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="key"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 2px var(--g);vertical-align:-1px"></span> cheapest hour · <span style="display:inline-block;width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 2px var(--ink);vertical-align:-1px"></span> now</div>
   </section>
 
   <details>
@@ -147,8 +157,8 @@ function render() {
     $('dwDay').textContent = `${tonight(dw)} · Eco 4 h`;
     $('dwT').textContent = d.now ? 'Now' : hhmm(dw.start);
     $('dwSub').innerHTML = `to ${hhmm(dw.end)} · <b>${c2(dw.avg)}</b> c`;
-    $('dwPill').hidden = !!d.now;
-    if (!d.now) $('dwPill').textContent = `⏱ ${d.hours} h delay at ${hhmm(d.pressAt)}`;
+    $('dwPill').hidden = !d.hours;
+    if (d.hours) $('dwPill').textContent = `⏱ ${d.hours} h delay at ${hhmm(d.pressAt)}`;
   } else { $('dwT').textContent = '–'; $('dwSub').textContent = 'Prices come ~14:00'; $('dwPill').hidden = true; }
   const quick = topWindows(slots, 6, now, 1)[0], any = bestAnytime(slots, 16, now);
   let ex = '';
@@ -164,41 +174,24 @@ function render() {
     $('wmSub').innerHTML = `to ${hhmm(wm.start + 40 * 60e3)} · <b>${c2(wm.avg)}</b> c`;
   }
 
-  // Today's low / high
-  const td = slots.filter(s => hk(s.t).date === hk(now).date);
-  if (td.length) {
-    const lo = td.reduce((a, b) => b.p < a.p ? b : a), hi = td.reduce((a, b) => b.p > a.p ? b : a);
-    $('lo').innerHTML = `<span>Low today <b>${c2(lo.p)}</b> at ${hhmm(lo.t)}</span><span>High <b>${c2(hi.p)}</b> at ${hhmm(hi.t)}</span>`;
-  }
-  drawChart(slots, now, dw, wm);
+  // Hourly averages
+  const days = [hk(now).date, hk(now + 86400e3).date], avg = {};
+  for (const sl of slots) { const x = hk(sl.t), k = x.date + ' ' + x.h; (avg[k] ||= []).push(sl.p); }
+  const val = (d, h) => { const a = avg[d + ' ' + h]; return a ? a.reduce((p, q) => p + q, 0) / a.length : null; };
+  const low = days.map(d => { let m = null; for (let h = 0; h < 24; h++) { const v = val(d, h); if (v != null && (m == null || v < m)) m = v; } return m; });
+  const tint = v => `background:color-mix(in srgb, ${level(v)} 28%, transparent)`;
+  const curH = hk(now).h;
+  for (const e of document.querySelectorAll('.tmH')) e.textContent = low[1] == null ? '~14:00' : 'Tmrw';
+  const cell = (d, h) => { const v = val(days[d], h), st = d === 0 ? (h < curH ? ' past' : h === curH ? ' cur' : '') : '';
+    return v == null ? '<td class="m">–</td>' : `<td class="c${v === low[d] ? ' lo' : ''}${st}" style="${tint(v)}">${c2(v)}</td>`; };
+  const hc = h => `<td class="h${h < curH ? ' past' : h === curH ? ' cur' : ''}">${String(h).padStart(2, '0')}</td>`;
+  let rows = '';
+  for (let h = 0; h < 12; h++) rows += `<tr>${hc(h)}${cell(0, h)}${cell(1, h)}<td class="gap"></td>${hc(h + 12)}${cell(0, h + 12)}${cell(1, h + 12)}</tr>`;
+  $('tb').innerHTML = rows;
   const upd = data.updated ? +new Date(data.updated) : 0;
   $('foot').textContent = `c/kWh incl. VAT + ${c2(cfg.margin)} c margin · ${data.source || ''}${upd ? ' · updated ' + hhmm(upd) : ''}`;
 }
 
-const svg = $('chart');
-let last = null;
-function drawChart(slots, now, dw, wm) {
-  last = [slots, now, dw, wm];
-  const W = svg.clientWidth, H = svg.clientHeight;
-  if (!W || !slots.length) return;
-  const d0 = slots.findIndex(s => hk(s.t).date === hk(now).date);
-  const ss = slots.slice(Math.max(0, d0));
-  const pad = { l: 26, r: 4, t: 8, b: 20 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
-  const max = Math.max(5, ...ss.map(s => s.p)), min = Math.min(0, ...ss.map(s => s.p));
-  const y = v => pad.t + ih * (max - v) / (max - min), bw = iw / ss.length;
-  const x = t => pad.l + (t - ss[0].t) / SLOT * bw;
-  const step = max > 40 ? 20 : max > 16 ? 10 : max > 8 ? 4 : 2;
-  let o = '';
-  for (let v = Math.ceil(min / step) * step; v <= max; v += step)
-    o += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 5}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
-  ss.forEach(s => { const y0 = y(Math.max(0, s.p)), y1 = y(Math.min(0, s.p)); o += `<rect x="${x(s.t) + .3}" y="${y0}" width="${Math.max(.6, bw - .6)}" height="${Math.max(.5, y1 - y0)}" fill="${level(s.p)}" opacity="${s.t + SLOT <= now ? .35 : 1}"/>`; });
-  for (const w of [dw, wm]) if (w) o += `<rect x="${x(w.start)}" y="${pad.t}" width="${Math.max(3, x(w.end) - x(w.start))}" height="${ih}" fill="none" stroke="var(--ink)" stroke-width="1.6" rx="3"/>`;
-  ss.forEach(s => { const t = hk(s.t); if (t.m === 0 && t.h % 6 === 0) o += `<text x="${x(s.t) + (t.h === 0 ? 2 : 0)}" y="${H - 5}" font-size="11" fill="var(--mute)" text-anchor="${t.h === 0 ? 'start' : 'middle'}">${t.h === 0 ? dayLabel(s.t, now).slice(0, 3) : t.h}</text>`; });
-  if (now >= ss[0].t && now < ss.at(-1).t + SLOT) o += `<line x1="${x(now)}" x2="${x(now)}" y1="${pad.t - 4}" y2="${pad.t + ih}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
-  svg.innerHTML = o;
-}
-const ro = new ResizeObserver(() => last && drawChart(...last));
-ro.observe(svg);
 
 load();
 setInterval(() => (Date.now() - fetchedAt > 15 * 60e3 ? load() : render()), 30e3);
