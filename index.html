@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sähkö now</title>
-<meta name="theme-color" content="#0b0b10">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,255 +13,187 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calm household instrument: one number, one decision.
-   IDEA: an electricity meter's display plus a dishwasher's delay-timer card.
-   PICTURE: the current price, large, on a band coloured by price level; the 15-min price chart beneath.
-   COLOUR and TYPE: white/ink, the price level colour as the band; Space Grotesk numbers, Inter text.
-   LAYOUT: one column up to 760px: price, Eco plan, quick runs, chart, settings. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d10);--ink:light-dark(#0b0b10,#eef0f3);--mute:light-dark(#5b5f6b,#9aa0ab);
---line:light-dark(#e6e7ea,#23262d);--card:light-dark(#f5f6f7,#15171c);
---g:#00a862;--y:#f2c230;--o:#f28c28;--r:#e5484d;--band:var(--g)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b10;--mute:#6b707b;--line:#e8e9ec;--card:#f4f5f7;
+--g:#00a862;--y:#f2c230;--o:#f28c28;--r:#e5484d;--lvl:var(--g)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
-.num{font-family:'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-header{background:var(--band);color:#0b0b10;padding:20px 0 26px;transition:background .4s}
-header .top{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:500}
-.big{display:flex;align-items:baseline;gap:10px;margin:10px 0 4px}
-.big .num{font-size:clamp(64px,19vw,112px);font-weight:700;line-height:1;letter-spacing:-.02em}
-.big span:last-child{font-size:20px;font-weight:600}
-header p{margin:0;font-size:15px}
-.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
-.stats b{font-family:'Space Grotesk',sans-serif}
-section{padding:22px 0;border-bottom:1px solid var(--line)}
-h2{font:600 15px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 10px}
-.plan{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-.plan .when{font-size:clamp(40px,11vw,56px);font-weight:700;line-height:1.05}
-.plan .avg{font-size:18px}
-.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
-.timer{margin-top:12px;background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
-.timer b{font-family:'Space Grotesk',sans-serif;font-size:18px}
-.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--y);color:#0b0b10}
-.alt{margin-top:12px;font-size:15px;border-left:3px solid var(--g);padding-left:10px}
-.rows{list-style:none;margin:0;padding:0}
-.rows li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
-.rows li:first-child{border-top:0}
-.rows .t{font-weight:600}
-.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
-.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
-details{font-size:15px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 14px}
-label{font-size:13px;color:var(--mute);display:block}
-input{font:16px Inter,sans-serif;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:4px}
-input:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-footer{padding:18px 0 40px;font-size:13px;color:var(--mute)}
-.best{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.tile{background:var(--card);border-radius:18px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:2px}
-.tile .hd{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
-.tile svg{width:22px;height:22px;flex:none}
-@media(max-width:400px){.tile .hd{font-size:13px}.tile{padding-inline:14px}}
-.tile .day{font-size:13px;color:var(--mute);margin-top:8px}
-.tile .t{font:700 clamp(36px,11vw,52px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.tile .sub{font-size:14px;color:var(--mute);white-space:nowrap}
-.tile .sub b{color:var(--ink);font-family:'Space Grotesk',sans-serif}
-.tile .pill{align-self:flex-start;margin-top:10px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
-.err{background:var(--r);color:#fff;padding:12px 14px;border-radius:10px;margin-top:16px}
-@media (prefers-reduced-motion:reduce){header{transition:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+.g{font-family:'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m{color:var(--mute)}
+/* current price */
+.now{padding:22px 0 6px}
+.now .row{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.price{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.price .g{font-size:clamp(64px,20vw,96px);font-weight:700;line-height:1;letter-spacing:-.03em}
+.price span:last-child{font-size:18px;font-weight:600;color:var(--mute)}
+.lvl{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--lvl);margin-right:6px;vertical-align:-1px}
+/* best-time tiles */
+.best{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.tile{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.hd{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.hd svg{width:22px;height:22px;flex:none}
+.day{font-size:13px;color:var(--mute);margin-top:10px}
+.t{font:700 clamp(36px,11vw,50px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sub{font-size:14px;color:var(--mute);white-space:nowrap}
+.sub b{color:var(--ink);font-family:'Space Grotesk',sans-serif}
+.pill{align-self:flex-start;margin-top:10px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:#fff;white-space:nowrap}
+.extra{grid-column:1/-1;background:var(--card);border-radius:14px;padding:4px 16px;font-size:14px}
+.extra div{display:flex;justify-content:space-between;gap:8px;padding:9px 0}
+.extra div+div{border-top:1px solid var(--line)}
+.extra b{font-family:'Space Grotesk',sans-serif;white-space:nowrap}
+/* chart */
+.chart{margin-top:22px}
+.chart h2{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 6px}
+.fig{position:relative;height:200px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lo{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
+.lo b{color:var(--ink);font-family:'Space Grotesk',sans-serif}
+/* settings + footer */
+details{margin-top:26px;border-top:1px solid var(--line);font-size:14px}
+summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+label{font-size:12px;color:var(--mute);display:block}
+input{font:16px Inter,sans-serif;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-top:3px}
+input:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
+.err{background:#fdecec;color:#9b1c1f;padding:10px 12px;border-radius:10px;margin-top:12px;font-size:14px}
+@media(max-width:380px){.tile{padding:14px 12px}.hd{font-size:13px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="top"><span>Electricity price now</span><span id="clock"></span></div>
-  <div class="big"><span class="num" id="now">–</span><span>c/kWh</span></div>
-  <p id="nowsub">Loading prices…</p>
-  <div class="stats" id="stats"></div>
-</div></header>
-
 <main class="wrap">
-  <div class="best" aria-label="Best times">
+  <section class="now">
+    <div class="row"><span><i class="lvl"></i>Price now</span><span id="clock"></span></div>
+    <div class="price"><span class="g" id="now">–</span><span>c/kWh</span></div>
+    <div class="m" id="next" style="font-size:14px">Loading…</div>
+  </section>
+  <div id="err"></div>
+
+  <div class="best">
     <div class="tile">
       <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Dishwasher</div>
-      <div class="day" id="dwDay">–</div><div class="t" id="dwT">–</div>
+      <div class="day" id="dwDay">Eco 4 h</div><div class="t" id="dwT">–</div>
       <div class="sub" id="dwSub"></div><div class="pill" id="dwPill" hidden></div>
     </div>
     <div class="tile">
       <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 7.5h20"/><circle cx="7" cy="5" r=".6" fill="currentColor"/><circle cx="13" cy="15.5" r="5.2"/><path d="M10.3 16.3c1.6-1.2 3.6 1 5.4-.4"/></svg>Washing machine</div>
-      <div class="day" id="wmDay">–</div><div class="t" id="wmT">–</div>
+      <div class="day" id="wmDay">40 min</div><div class="t" id="wmT">–</div>
       <div class="sub" id="wmSub"></div>
     </div>
+    <div class="extra" id="dwExtra"></div>
   </div>
-  <div id="err"></div>
-  <section>
-    <h2>Dishwasher Eco, 4 h: best night slot (starts 20:00 or later, finishes by 07:00)</h2>
-    <div id="eco"><p class="hint">Waiting for prices…</p></div>
+
+  <section class="chart">
+    <h2>Today and tomorrow</h2>
+    <div class="fig"><svg id="chart" role="img" aria-label="Price chart, 15-minute slots"></svg></div>
+    <div class="lo" id="lo"></div>
   </section>
-  <section>
-    <h2>Quick run, 90 min: cheapest times, any time of day</h2>
-    <ul class="rows" id="quick"></ul>
-  </section>
-  <section>
-    <h2>Price today and tomorrow (15-minute slots)</h2>
-    <div class="fig"><svg id="chart" role="img" aria-label="Electricity price chart"></svg></div>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--g)"></i>≤ <span id="lim1">3</span> c</span>
-      <span><i class="dot" style="background:var(--y)"></i>to 10 c</span>
-      <span><i class="dot" style="background:var(--o)"></i>to 20 c</span>
-      <span><i class="dot" style="background:var(--r)"></i>over 20 c</span>
-      <span><i class="dot" style="background:none;outline:2px solid var(--ink)"></i>Eco slot</span>
+
+  <details>
+    <summary>Settings</summary>
+    <div class="set">
+      <div><label for="margin">Margin c/kWh</label><input id="margin" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label for="limit">Green below c/kWh</label><input id="limit" type="number" step="0.1" inputmode="decimal"></div>
     </div>
-  </section>
-  <section>
-    <h2>Cheap periods (≤ <span id="lim2">3</span> c/kWh)</h2>
-    <ul class="rows" id="cheap"></ul>
-  </section>
-  <section>
-    <details>
-      <summary>Settings</summary>
-      <div class="set">
-        <div><label for="margin">Margin, c/kWh incl. VAT</label><input id="margin" type="number" step="0.01" inputmode="decimal"></div>
-        <div><label for="limit">"Cheap" limit, c/kWh</label><input id="limit" type="number" step="0.1" inputmode="decimal"></div>
-        <div><label for="ecokwh">Eco run energy, kWh</label><input id="ecokwh" type="number" step="0.05" inputmode="decimal"></div>
-        <div><label for="quickkwh">Quick run energy, kWh</label><input id="quickkwh" type="number" step="0.05" inputmode="decimal"></div>
-      </div>
-      <button id="reset" type="button">Reset to defaults</button>
-      <p class="hint">Prices shown = spot price incl. VAT 25.5 % + your margin. Transfer fees are not included. Costs are estimates: the window's average price × the energy above. Settings stay on this device only. The notification margin is set in the GitHub workflow (MARGIN).</p>
-    </details>
-  </section>
+  </details>
 </main>
 <footer class="wrap" id="foot"></footer>
 
 <script type="module">
-import { toSlots, isNight, nightKey, nightPlans, bestAnytime, topWindows, cheapPeriods, hk, hhmm, dayLabel, delayAdvice, slotStart, SLOT } from './logic.js';
+import { toSlots, isNight, nightKey, nightPlans, bestAnytime, topWindows, hk, hhmm, dayLabel, delayAdvice, slotStart, SLOT } from './logic.js';
 {
 const $ = id => document.getElementById(id);
-const DEF = { margin: 0.60, limit: 3, ecokwh: 0.8, quickkwh: 0.9 };
+const DEF = { margin: 0.60, limit: 3 };
 let cfg = { ...DEF };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('sahko-cfg') || '{}')); } catch {}
 let data = null, fetchedAt = 0;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const c2 = v => v.toFixed(2).replace('.', ',');
-const eur = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ',') + ' €';
 const level = p => p <= cfg.limit ? 'var(--g)' : p <= 10 ? 'var(--y)' : p <= 20 ? 'var(--o)' : 'var(--r)';
-const span = (w, now) => `${dayLabel(w.start, now)} ${hhmm(w.start)}–${hhmm(w.end)}`;
-const dur = min => min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
+const save = () => { try { localStorage.setItem('sahko-cfg', JSON.stringify(cfg)); } catch {} };
 
 for (const k of Object.keys(DEF)) {
   $(k).value = cfg[k];
   $(k).addEventListener('input', () => { const v = parseFloat($(k).value.replace(',', '.')); if (Number.isFinite(v)) { cfg[k] = v; save(); render(); } });
 }
-$('reset').addEventListener('click', () => { cfg = { ...DEF }; for (const k of Object.keys(DEF)) $(k).value = cfg[k]; save(); render(); });
-function save() { try { localStorage.setItem('sahko-cfg', JSON.stringify(cfg)); } catch {} }
 
 async function load() {
   try {
     const r = await fetch('data.json?' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    data = await r.json(); fetchedAt = Date.now();
-    $('err').innerHTML = '';
-  } catch (e) {
-    $('err').innerHTML = `<div class="err">Could not load prices (${esc(e.message)}). Showing the last loaded data, if any.</div>`;
-  }
+    data = await r.json(); fetchedAt = Date.now(); $('err').innerHTML = '';
+  } catch (e) { $('err').innerHTML = `<div class="err">Could not load prices (${esc(e.message)}).</div>`; }
   render();
 }
 
 function render() {
   const now = Date.now();
   $('clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(now));
-  $('lim1').textContent = $('lim2').textContent = String(cfg.limit).replace('.', ',');
   if (!data) return;
   const slots = toSlots(data, cfg.margin);
-  const cur = slots.find(s => s.t === slotStart(now));
-  const idx = slots.indexOf(cur);
+  const i = slots.findIndex(s => s.t === slotStart(now)), cur = slots[i], nx = i >= 0 ? slots[i + 1] : null;
+  const tonight = w => isNight(w) && nightKey(w.start) === hk(now - 7 * 3600e3).date ? 'Tonight' : dayLabel(w.start, now);
+  const at = w => `${tonight(w)} ${hhmm(w.start)}`;
 
-  // Current price
-  if (cur) {
-    $('now').textContent = c2(cur.p);
-    document.documentElement.style.setProperty('--band', level(cur.p));
-    const nx = slots[idx + 1];
-    $('nowsub').textContent = `${hhmm(cur.t)}–${hhmm(cur.t + SLOT)}` + (nx ? ` · next 15 min ${c2(nx.p)} c` : '') + ` · incl. VAT + ${c2(cfg.margin)} c margin`;
-  } else { $('now').textContent = '–'; $('nowsub').textContent = 'No price for this moment in the data yet.'; }
-  const today = hk(now).date, td = slots.filter(s => hk(s.t).date === today);
+  // Price now
+  $('now').textContent = cur ? c2(cur.p) : '–';
+  document.documentElement.style.setProperty('--lvl', cur ? level(cur.p) : 'var(--line)');
+  $('next').innerHTML = nx ? `Next 15 min <b class="g" style="color:var(--ink)">${c2(nx.p)}</b>` : '';
+
+  // Dishwasher
+  const dw = nightPlans(slots, 16, now)[0]?.best;
+  if (dw) {
+    const d = delayAdvice(dw.start, now);
+    $('dwDay').textContent = `${tonight(dw)} · Eco 4 h`;
+    $('dwT').textContent = d.now ? 'Now' : hhmm(dw.start);
+    $('dwSub').innerHTML = `to ${hhmm(dw.end)} · <b>${c2(dw.avg)}</b> c`;
+    $('dwPill').hidden = !!d.now;
+    if (!d.now) $('dwPill').textContent = `⏱ ${d.hours} h delay at ${hhmm(d.pressAt)}`;
+  } else { $('dwT').textContent = '–'; $('dwSub').textContent = 'Prices come ~14:00'; $('dwPill').hidden = true; }
+  const quick = topWindows(slots, 6, now, 1)[0], any = bestAnytime(slots, 16, now);
+  let ex = '';
+  if (quick) ex += `<div><span class="m">Dishwasher quick 90 min</span><b>${esc(at(quick))}</b></div>`;
+  if (dw && any && any.avg < dw.avg - 0.05) ex += `<div><span class="m">Eco, cheapest any time</span><b>${esc(at(any))} · ${c2(any.avg)} c</b></div>`;
+  $('dwExtra').innerHTML = ex; $('dwExtra').hidden = !ex;
+
+  // Washing machine (40 min ≈ three 15-min slots)
+  const wm = bestAnytime(slots, 3, now);
+  if (wm) {
+    $('wmDay').textContent = `${tonight(wm)} · 40 min`;
+    $('wmT').textContent = wm.start <= now ? 'Now' : hhmm(wm.start);
+    $('wmSub').innerHTML = `to ${hhmm(wm.start + 40 * 60e3)} · <b>${c2(wm.avg)}</b> c`;
+  }
+
+  // Today's low / high
+  const td = slots.filter(s => hk(s.t).date === hk(now).date);
   if (td.length) {
-    const ps = td.map(s => s.p), lo = td[ps.indexOf(Math.min(...ps))], hi = td[ps.indexOf(Math.max(...ps))];
-    $('stats').innerHTML = `<span>Today low <b>${c2(lo.p)}</b> at ${hhmm(lo.t)}</span><span>avg <b>${c2(ps.reduce((a, b) => a + b, 0) / ps.length)}</b></span><span>high <b>${c2(hi.p)}</b> at ${hhmm(hi.t)}</span>`;
+    const lo = td.reduce((a, b) => b.p < a.p ? b : a), hi = td.reduce((a, b) => b.p > a.p ? b : a);
+    $('lo').innerHTML = `<span>Low today <b>${c2(lo.p)}</b> at ${hhmm(lo.t)}</span><span>High <b>${c2(hi.p)}</b> at ${hhmm(hi.t)}</span>`;
   }
-
-  // Best-times box
-  {
-    const dw = nightPlans(slots, 16, now)[0]?.best, wm = bestAnytime(slots, 3, now);
-    const lbl = w => isNight(w) && nightKey(w.start) === hk(now - 7 * 3600e3).date ? 'Tonight' : dayLabel(w.start, now);
-    if (dw) {
-      const d = delayAdvice(dw.start, now);
-      $('dwDay').textContent = lbl(dw) + ' · Eco 4 h'; $('dwT').textContent = dw.start <= now ? 'Now' : hhmm(dw.start);
-      $('dwSub').innerHTML = `to ${hhmm(dw.end)} · <b>${c2(dw.avg)}</b> c`;
-      $('dwPill').hidden = !!d.now; if (!d.now) $('dwPill').textContent = `⏱ ${d.hours} h delay at ${hhmm(d.pressAt)}`;
-    }
-    if (wm) {
-      $('wmDay').textContent = lbl(wm) + ' · 40 min'; $('wmT').textContent = wm.start <= now ? 'Now' : hhmm(wm.start);
-      $('wmSub').innerHTML = `to ${hhmm(wm.start + 40 * 60e3)} · <b>${c2(wm.avg)}</b> c`;
-    }
-  }
-
-  // Eco plan
-  const nights = nightPlans(slots, 16, now);
-  const any = bestAnytime(slots, 16, now);
-  let h = '';
-  if (!nights.length) h = '<p class="hint">No night slot left in the published prices. Tomorrow\'s prices usually come out around 14:00.</p>';
-  nights.slice(0, 2).forEach((n, i) => {
-    const w = n.best, d = delayAdvice(w.start, now);
-    const title = i === 0 ? '' : `<h2 style="margin-top:20px">Next night (${esc(dayLabel(w.start, now))} evening)</h2>`;
-    h += `${title}<div class="plan"><span class="num when">${hhmm(w.start)}–${hhmm(w.end)}</span>
-      <span class="avg"><b class="num">${c2(w.avg)}</b> c/kWh avg · ≈ ${eur(w.avg * cfg.ecokwh / 100)}</span></div>
-      <p class="hint">${nightKey(w.start) === hk(now - 7 * 3600e3).date ? 'Tonight' : esc(dayLabel(w.start, now))}, start ${hhmm(w.start)}${n.complete ? '' : ' · <span class="badge">Provisional: prices after midnight come out ~14:00</span>'}</p>`;
-    if (i === 0) h += d.now ? `<div class="timer"><b>Start now</b> for this slot.</div>`
-      : `<div class="timer">Delay timer: press start at <b>${hhmm(d.pressAt)}</b> with <b>${d.hours} h</b> delay` +
-        `<br><span class="hint">Exact delay from now: ${dur(d.exactMin)}</span></div>`;
-  });
-  if (nights.length && any && any.avg < nights[0].best.avg - 0.05) {
-    h += `<div class="alt">Cheaper outside the night: <b>${esc(span(any, now))}</b>, <span class="num">${c2(any.avg)}</span> c avg (${c2(nights[0].best.avg - any.avg)} c less, ≈ ${eur(any.avg * cfg.ecokwh / 100)}).</div>`;
-  }
-  $('eco').innerHTML = h;
-
-  // Quick runs
-  const q = topWindows(slots, 6, now, 3);
-  $('quick').innerHTML = q.length ? q.map((w, i) => `<li><span class="t">${esc(span(w, now))}</span><span><b class="num">${c2(w.avg)}</b> c avg · ≈ ${eur(w.avg * cfg.quickkwh / 100)}${w.avg === Math.min(...q.map(x => x.avg)) ? ' · <span class="badge" style="background:var(--g)">cheapest</span>' : ''}</span></li>`).join('')
-    : '<li class="hint">No 90-minute slot left in the published prices.</li>';
-
-  // Cheap periods
-  const cp = cheapPeriods(slots, cfg.limit, now);
-  $('cheap').innerHTML = cp.length ? cp.map(p => `<li><span class="t">${esc(span(p, now))}</span><span>low <b class="num">${c2(p.min)}</b> c</span></li>`).join('')
-    : `<li class="hint">No slots at or below ${c2(cfg.limit)} c in the published prices.</li>`;
-
-  drawChart(slots, now, nights[0]?.best, q);
-  const upd = data.updated ? new Date(data.updated) : null;
-  $('foot').innerHTML = `Prices: ${esc(data.source || '')}${upd ? ', updated ' + esc(dayLabel(+upd, now) + ' ' + hhmm(+upd)) : ''}. Published prices run through ${slots.length ? esc((d => /^To/.test(d) ? d.toLowerCase() : d)(dayLabel(slots.at(-1).t, now))) : '–'}.`;
+  drawChart(slots, now, dw, wm);
+  const upd = data.updated ? +new Date(data.updated) : 0;
+  $('foot').textContent = `c/kWh incl. VAT + ${c2(cfg.margin)} c margin · ${data.source || ''}${upd ? ' · updated ' + hhmm(upd) : ''}`;
 }
 
 const svg = $('chart');
 let last = null;
-function drawChart(slots, now, eco, quick) {
-  last = [slots, now, eco, quick];
+function drawChart(slots, now, dw, wm) {
+  last = [slots, now, dw, wm];
   const W = svg.clientWidth, H = svg.clientHeight;
   if (!W || !slots.length) return;
-  const day0 = slots.findIndex(s => hk(s.t).date === hk(now).date);
-  const ss = slots.slice(Math.max(0, day0));
-  const pad = { l: 34, r: 6, t: 10, b: 22 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const d0 = slots.findIndex(s => hk(s.t).date === hk(now).date);
+  const ss = slots.slice(Math.max(0, d0));
+  const pad = { l: 26, r: 4, t: 8, b: 20 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
   const max = Math.max(5, ...ss.map(s => s.p)), min = Math.min(0, ...ss.map(s => s.p));
   const y = v => pad.t + ih * (max - v) / (max - min), bw = iw / ss.length;
   const x = t => pad.l + (t - ss[0].t) / SLOT * bw;
   const step = max > 40 ? 20 : max > 16 ? 10 : max > 8 ? 4 : 2;
   let o = '';
   for (let v = Math.ceil(min / step) * step; v <= max; v += step)
-    o += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
-  for (const w of quick) o += `<rect x="${x(w.start)}" y="${pad.t}" width="${x(w.end) - x(w.start)}" height="${ih}" fill="var(--g)" opacity=".12"/>`;
-  ss.forEach(s => { const y0 = y(Math.max(0, s.p)), y1 = y(Math.min(0, s.p)); o += `<rect x="${x(s.t) + .3}" y="${y0}" width="${Math.max(.6, bw - .6)}" height="${Math.max(.5, y1 - y0)}" fill="${level(s.p)}"/>`; });
-  if (eco) o += `<rect x="${x(eco.start)}" y="${pad.t}" width="${x(eco.end) - x(eco.start)}" height="${ih}" fill="none" stroke="var(--ink)" stroke-width="2" rx="3"/>`;
-  const every = W < 520 ? 6 : 3;
-  ss.forEach(s => { const t = hk(s.t); if (t.m === 0 && t.h % every === 0) o += `<text x="${x(s.t)}" y="${H - 6}" font-size="11" fill="var(--mute)" text-anchor="middle">${t.h === 0 ? (W < 520 ? dayLabel(s.t, now).slice(0, 3) : dayLabel(s.t, now)) : t.h}</text>`; });
+    o += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 5}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  ss.forEach(s => { const y0 = y(Math.max(0, s.p)), y1 = y(Math.min(0, s.p)); o += `<rect x="${x(s.t) + .3}" y="${y0}" width="${Math.max(.6, bw - .6)}" height="${Math.max(.5, y1 - y0)}" fill="${level(s.p)}" opacity="${s.t + SLOT <= now ? .35 : 1}"/>`; });
+  for (const w of [dw, wm]) if (w) o += `<rect x="${x(w.start)}" y="${pad.t}" width="${Math.max(3, x(w.end) - x(w.start))}" height="${ih}" fill="none" stroke="var(--ink)" stroke-width="1.6" rx="3"/>`;
+  ss.forEach(s => { const t = hk(s.t); if (t.m === 0 && t.h % 6 === 0) o += `<text x="${x(s.t) + (t.h === 0 ? 2 : 0)}" y="${H - 5}" font-size="11" fill="var(--mute)" text-anchor="${t.h === 0 ? 'start' : 'middle'}">${t.h === 0 ? dayLabel(s.t, now).slice(0, 3) : t.h}</text>`; });
   if (now >= ss[0].t && now < ss.at(-1).t + SLOT) o += `<line x1="${x(now)}" x2="${x(now)}" y1="${pad.t - 4}" y2="${pad.t + ih}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
   svg.innerHTML = o;
 }
