@@ -42,8 +42,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-
 .list li+li{border-top:1px solid var(--line)}
 .list .lt{font:700 22px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
 .list .ld{font-size:12px;color:var(--mute)}
+.list .done{opacity:.35}
 .list .lp{margin-left:auto;font:500 15px 'Space Grotesk',sans-serif;white-space:nowrap}
 .list .top .lp{font-weight:700;color:var(--g)}
+.row{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:14px 16px}
+.rq{font-size:14px;white-space:nowrap}.rq .g{font-size:22px;font-weight:700;margin:0 2px}
+.note{font-size:13px;color:var(--mute);padding:6px 0;line-height:1.35}
 .wide{grid-column:1/-1}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opt+.opt{border-left:1px solid var(--line);padding-left:12px}
@@ -98,14 +102,16 @@ footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
         <div class="opt"><div class="tag">2 · Cheapest after 20</div><div class="day" id="o2Day"></div><div class="t" id="o2T">–</div><div class="sub" id="o2Sub"></div><div class="pill" id="o2Pill" hidden></div></div>
       </div>
     </div>
-    <div class="tile">
-      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 7.5h20"/><circle cx="7" cy="5" r=".6" fill="currentColor"/><circle cx="13" cy="15.5" r="5.2"/><path d="M10.3 16.3c1.6-1.2 3.6 1 5.4-.4"/></svg>Washing machine</div>
-      <div class="day">3 cheapest · 1 h · 07–22</div><ul class="list" id="wmList"></ul>
+    <div class="tile wide">
+      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 7.5h20"/><circle cx="7" cy="5" r=".6" fill="currentColor"/><circle cx="13" cy="15.5" r="5.2"/><path d="M10.3 16.3c1.6-1.2 3.6 1 5.4-.4"/></svg>Washing machine · 1 h · 07–22</div>
+      <div class="opts">
+        <div class="opt"><div class="tag">Today</div><ul class="list" id="wmList0"></ul></div>
+        <div class="opt"><div class="tag">Tomorrow</div><ul class="list" id="wmList1"></ul></div>
+      </div>
     </div>
-    <div class="tile">
-      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Quick 90 min</div>
-      <div class="day" id="qDay">Dishwasher</div><div class="t" id="qT">–</div>
-      <div class="sub" id="qSub"></div>
+    <div class="tile wide row">
+      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Dishwasher quick 90 min</div>
+      <div class="rq"><span class="m" id="qDay"></span> <b class="g" id="qT">–</b> <span class="m" id="qSub"></span></div>
     </div>
   </div>
 
@@ -167,10 +173,11 @@ function render() {
   document.documentElement.style.setProperty('--lvl', cur ? level(cur.p) : 'var(--line)');
   $('next').innerHTML = nx ? `Next 15 min <b class="g" style="color:var(--ink)">${c2(nx.p)}</b>` : '';
 
+  const noTmrw = !slots.some(sl => hk(sl.t).date === hk(now + 86400e3).date);
   // Dishwasher: option 1 = night rule, option 2 = cheapest after 20:00 (no end limit)
   const show = (k, w, delay) => {
     if (!w) { $(k + 'Day').textContent = ''; $(k + 'T').textContent = '–'; $(k + 'Sub').textContent = 'Prices come ~14:00'; if ($(k + 'Pill')) $(k + 'Pill').hidden = true; return; }
-    $(k + 'Day').textContent = tonight(w);
+    $(k + 'Day').textContent = tonight(w) + (noTmrw ? ' · provisional' : '');
     $(k + 'T').textContent = w.start <= now ? 'Now' : hhmm(w.start);
     $(k + 'Sub').innerHTML = `to ${hhmm(w.end)} · <b>${c2(w.avg)}</b> c`;
     if (delay) { const d = delayAdvice(w.start, now); $(k + 'Pill').hidden = !d.hours; if (d.hours) $(k + 'Pill').textContent = `⏱ ${d.hours} h at ${hhmm(d.pressAt)}`; }
@@ -180,11 +187,15 @@ function render() {
   show('o2', bestAfter(slots, 16, now, 20), true);
   show('q', topWindows(slots, 6, now, 1)[0], false);
 
-  // Washing machine: 3 cheapest 1-hour slots, starting 07:00 or later and finishing by 22:00
-  const wl = topWindows(slots, 4, now, 3, w => within(w, 7, 22));
-  const mn = Math.min(...wl.map(w => w.avg));
-  $('wmList').innerHTML = wl.length ? wl.map(w => `<li class="${w.avg === mn ? 'top' : ''}"><span class="lt">${w.start <= now ? 'Now' : hhmm(w.start)}</span><span class="ld">${esc(dayLabel(w.start, now) === 'Tomorrow' ? 'Tmrw' : dayLabel(w.start, now))}</span><span class="lp">${c2(w.avg)}</span></li>`).join('')
-    : '<li class="ld">No daytime slot left in the published prices</li>';
+  // Washing machine: 3 cheapest 1-hour slots between 07:00 and 22:00, today and tomorrow
+  [hk(now).date, hk(now + 86400e3).date].forEach((day, k) => {
+    const wl = topWindows(slots, 4, 0, 3, w => within(w, 7, 22) && hk(w.start).date === day);
+    const mn = Math.min(...wl.map(w => w.avg));
+    const h = hk(now).h;
+    const note = h < 13 ? 'Prices come out today around 14:00' : h < 16 ? 'Expected any minute (usually 14:00–15:00)' : 'Delayed today, usually out by evening';
+    $('wmList' + k).innerHTML = wl.length ? wl.map(w => `<li class="${w.avg === mn ? 'top' : ''}${w.end <= now ? ' done' : ''}"><span class="lt">${w.start <= now && now < w.end ? 'Now' : hhmm(w.start)}</span><span class="lp">${c2(w.avg)}</span></li>`).join('')
+      : `<li class="note">${k ? note : 'No price data for today'}</li>`;
+  });
 
   // Hourly averages
   const days = [hk(now).date, hk(now + 86400e3).date], avg = {};
