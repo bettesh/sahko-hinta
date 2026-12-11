@@ -40,14 +40,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-
 .list{list-style:none;margin:6px 0 0;padding:0}
 .list li{display:flex;align-items:baseline;gap:6px;padding:5px 0}
 .list li+li{border-top:1px solid var(--line)}
-.list .lt{font:700 22px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.list .lt{font:700 clamp(14px,4.2vw,18px)/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
 .list .ld{font-size:12px;color:var(--mute)}
 .list .done{opacity:.35}
-.list .lp{margin-left:auto;font:500 15px 'Space Grotesk',sans-serif;white-space:nowrap}
+.list .lp{margin-left:auto;font:500 clamp(13px,3.8vw,15px) 'Space Grotesk',sans-serif;white-space:nowrap}
 .list .top .lp{font-weight:700;color:var(--g)}
 .row{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:14px 16px}
 .rq{font-size:14px;white-space:nowrap}.rq .g{font-size:22px;font-weight:700;margin:0 2px}
 .note{font-size:13px;color:var(--mute);padding:6px 0;line-height:1.35}
+.wt{margin-top:8px;border-spacing:0;table-layout:fixed}
+.wt th{text-align:left;padding:0 6px 4px;font-size:12px}
+.wt th:first-child{width:24%}
+.wt td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--line);white-space:normal}
+.wt td.p{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--mute)}
+.wt td.p small{display:block;font-weight:400;font-size:12px}
+.wt .rng{font:700 clamp(15px,4.4vw,18px)/1.2 'Space Grotesk',sans-serif;white-space:nowrap}
+.wt .rng span{font-weight:500;color:var(--mute);font-size:.8em}
+.wt .bst{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap}
+.wt .bst b{color:var(--g);font-family:'Space Grotesk',sans-serif}
+.wt td.done{opacity:.35}
+.wt td.note{font:13px/1.35 Inter,sans-serif;color:var(--mute)}
 .wide{grid-column:1/-1}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opt+.opt{border-left:1px solid var(--line);padding-left:12px}
@@ -103,11 +115,8 @@ footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
       </div>
     </div>
     <div class="tile wide">
-      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 7.5h20"/><circle cx="7" cy="5" r=".6" fill="currentColor"/><circle cx="13" cy="15.5" r="5.2"/><path d="M10.3 16.3c1.6-1.2 3.6 1 5.4-.4"/></svg>Washing machine · 1 h · 07–22</div>
-      <div class="opts">
-        <div class="opt"><div class="tag">Today</div><ul class="list" id="wmList0"></ul></div>
-        <div class="opt"><div class="tag">Tomorrow</div><ul class="list" id="wmList1"></ul></div>
-      </div>
+      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 7.5h20"/><circle cx="7" cy="5" r=".6" fill="currentColor"/><circle cx="13" cy="15.5" r="5.2"/><path d="M10.3 16.3c1.6-1.2 3.6 1 5.4-.4"/></svg>Washing machine</div>
+      <table class="wt"><thead><tr><th></th><th>Today</th><th>Tomorrow</th></tr></thead><tbody id="wt"></tbody></table>
     </div>
     <div class="tile wide row">
       <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Dishwasher quick 90 min</div>
@@ -132,7 +141,7 @@ footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
 <footer class="wrap" id="foot"></footer>
 
 <script type="module">
-import { toSlots, within, bestAfter, isNight, nightKey, nightPlans, bestAnytime, topWindows, hk, hhmm, dayLabel, delayAdvice, slotStart, SLOT } from './logic.js';
+import { toSlots, periodBlock, within, bestAfter, isNight, nightKey, nightPlans, bestAnytime, topWindows, hk, hhmm, dayLabel, delayAdvice, slotStart, SLOT } from './logic.js';
 {
 const $ = id => document.getElementById(id);
 const DEF = { margin: 0.60, limit: 3 };
@@ -187,15 +196,21 @@ function render() {
   show('o2', bestAfter(slots, 16, now, 20), true);
   show('q', topWindows(slots, 6, now, 1)[0], false);
 
-  // Washing machine: 3 cheapest 1-hour slots between 07:00 and 22:00, today and tomorrow
-  [hk(now).date, hk(now + 86400e3).date].forEach((day, k) => {
-    const wl = topWindows(slots, 4, 0, 3, w => within(w, 7, 22) && hk(w.start).date === day);
-    const mn = Math.min(...wl.map(w => w.avg));
-    const h = hk(now).h;
-    const note = h < 13 ? 'Prices come out today around 14:00' : h < 16 ? 'Expected any minute (usually 14:00–15:00)' : 'Delayed today, usually out by evening';
-    $('wmList' + k).innerHTML = wl.length ? wl.map(w => `<li class="${w.avg === mn ? 'top' : ''}${w.end <= now ? ' done' : ''}"><span class="lt">${w.start <= now && now < w.end ? 'Now' : hhmm(w.start)}</span><span class="lp">${c2(w.avg)}</span></li>`).join('')
-      : `<li class="note">${k ? note : 'No price data for today'}</li>`;
-  });
+  // Washing machine: per part of the day, the block of hours within 1 c of its cheapest hour, plus that hour
+  const parts = [['Morning', 7, 11], ['Day', 11, 20], ['Evening', 20, 24]];
+  const wdays = [hk(now).date, hk(now + 86400e3).date];
+  const hh = t => String(hk(t).h).padStart(2, '0'), endH = t => { const e = hk(t).h; return e === 0 ? '24' : String(e).padStart(2, '0'); };
+  const nh = hk(now).h;
+  const tnote = nh < 13 ? 'Prices come out today around 14:00' : nh < 16 ? 'Expected any minute (usually 14:00–15:00)' : 'Delayed today, usually out by evening';
+  $('wt').innerHTML = parts.map(([name, a, b], r) => `<tr><td class="p">${name}<small>${String(a).padStart(2, '0')}–${b}</small></td>` +
+    wdays.map((d, k) => {
+      const z = periodBlock(slots, d, a, b, 1, 0.1, k === 0 ? now : 0);
+      const has = slots.some(sl => { const x = hk(sl.t); return x.date === d && x.h >= a && x.h < b; });
+      if (!has) return k && r === 0 ? `<td class="note" rowspan="3">${tnote}</td>` : k ? '' : '<td class="note">–</td>';
+      if (!z) return '<td class="done"><div class="rng">Over</div></td>';
+      const live = z.start <= now && now < z.end;
+      return `<td><div class="rng">${live ? 'Now' : hh(z.start)}–${endH(z.end)} <span>~${c2(z.avg)}</span></div><div class="bst">best ${hk(z.best.t).h === hk(now).h && k === 0 ? 'now' : hhmm(z.best.t)} <b>${c2(z.best.avg)}</b></div></td>`;
+    }).join('') + '</tr>').join('');
 
   // Hourly averages
   const days = [hk(now).date, hk(now + 86400e3).date], avg = {};

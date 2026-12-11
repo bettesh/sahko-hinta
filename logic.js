@@ -121,3 +121,31 @@ export function within(w, from, to) {
   const a = hk(w.start), b = hk(w.end - 1);
   return a.date === b.date && a.h >= from && (b.h < to);
 }
+
+/**
+ * Cheap block inside one part of a local day (fromH:00–toH:00), using only hours that have not
+ * ended before `after` (ms): start at the cheapest hour (hourly average) and add neighbouring
+ * hours while their average is within max(tol c, rel × cheapest) of it.
+ * Returns {start, end, avg, best: {t, avg}} or null when no such hours have prices.
+ */
+export function periodBlock(slots, day, fromH, toH, tol = 1, rel = 0.1, after = 0) {
+  const hrs = [];
+  for (const s of slots) {
+    const x = hk(s.t);
+    if (x.date !== day || x.h < fromH || x.h >= toH) continue;
+    const last = hrs[hrs.length - 1];
+    if (last && last.h === x.h) { last.sum += s.p; last.n++; } else hrs.push({ h: x.h, t: s.t - x.m * 60e3, sum: s.p, n: 1 });
+  }
+  hrs.forEach(r => { r.avg = r.sum / r.n; });
+  const left = hrs.filter(r => r.t + 3600e3 > after);
+  hrs.length = 0; hrs.push(...left);
+  if (!hrs.length) return null;
+  let b = 0;
+  hrs.forEach((r, i) => { if (r.avg < hrs[b].avg) b = i; });
+  const lim = hrs[b].avg + Math.max(tol, rel * Math.abs(hrs[b].avg));
+  let i = b, j = b;
+  while (i > 0 && hrs[i - 1].h === hrs[i].h - 1 && hrs[i - 1].avg <= lim) i--;
+  while (j < hrs.length - 1 && hrs[j + 1].h === hrs[j].h + 1 && hrs[j + 1].avg <= lim) j++;
+  const part = hrs.slice(i, j + 1);
+  return { start: hrs[i].t, end: hrs[j].t + 3600e3, avg: part.reduce((a, r) => a + r.avg, 0) / part.length, best: { t: hrs[b].t, avg: hrs[b].avg } };
+}
