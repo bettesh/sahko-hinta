@@ -37,6 +37,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-
 .sub{font-size:14px;color:var(--mute);white-space:nowrap}
 .sub b{color:var(--ink);font-family:'Space Grotesk',sans-serif}
 .pill{align-self:flex-start;margin-top:10px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:#fff;white-space:nowrap}
+.list{list-style:none;margin:6px 0 0;padding:0}
+.list li{display:flex;align-items:baseline;gap:6px;padding:5px 0}
+.list li+li{border-top:1px solid var(--line)}
+.list .lt{font:700 22px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.list .ld{font-size:12px;color:var(--mute)}
+.list .lp{margin-left:auto;font:500 15px 'Space Grotesk',sans-serif;white-space:nowrap}
+.list .top .lp{font-weight:700;color:var(--g)}
+.wide{grid-column:1/-1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt+.opt{border-left:1px solid var(--line);padding-left:12px}
+.tag{font-size:12px;font-weight:600;color:var(--mute);margin-top:10px}
+.tag+.day{margin-top:2px}
 .extra{grid-column:1/-1;background:var(--card);border-radius:14px;padding:4px 16px;font-size:14px}
 .extra div{display:flex;justify-content:space-between;gap:8px;padding:9px 0}
 .extra div+div{border-top:1px solid var(--line)}
@@ -79,17 +91,22 @@ footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
   <div id="err"></div>
 
   <div class="best">
-    <div class="tile">
-      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Dishwasher</div>
-      <div class="day" id="dwDay">Eco 4 h</div><div class="t" id="dwT">–</div>
-      <div class="sub" id="dwSub"></div><div class="pill" id="dwPill" hidden></div>
+    <div class="tile wide">
+      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Dishwasher · Eco 4 h</div>
+      <div class="opts">
+        <div class="opt"><div class="tag">1 · Night rule 20–07</div><div class="day" id="o1Day"></div><div class="t" id="o1T">–</div><div class="sub" id="o1Sub"></div><div class="pill" id="o1Pill" hidden></div></div>
+        <div class="opt"><div class="tag">2 · Cheapest after 20</div><div class="day" id="o2Day"></div><div class="t" id="o2T">–</div><div class="sub" id="o2Sub"></div><div class="pill" id="o2Pill" hidden></div></div>
+      </div>
     </div>
     <div class="tile">
       <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 7.5h20"/><circle cx="7" cy="5" r=".6" fill="currentColor"/><circle cx="13" cy="15.5" r="5.2"/><path d="M10.3 16.3c1.6-1.2 3.6 1 5.4-.4"/></svg>Washing machine</div>
-      <div class="day" id="wmDay">40 min</div><div class="t" id="wmT">–</div>
-      <div class="sub" id="wmSub"></div>
+      <div class="day">3 cheapest · 1 h · 07–22</div><ul class="list" id="wmList"></ul>
     </div>
-    <div class="extra" id="dwExtra"></div>
+    <div class="tile">
+      <div class="hd"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="2.5" width="20" height="21" rx="3"/><path d="M3 8h20"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="10" cy="5.3" r=".6" fill="currentColor"/><path d="M8 13.5c2 1.3 3 1.3 5 0s3-1.3 5 0M8 18c2 1.3 3 1.3 5 0s3-1.3 5 0"/></svg>Quick 90 min</div>
+      <div class="day" id="qDay">Dishwasher</div><div class="t" id="qT">–</div>
+      <div class="sub" id="qSub"></div>
+    </div>
   </div>
 
   <section class="hours">
@@ -109,7 +126,7 @@ footer{padding:4px 0 36px;font-size:12px;color:var(--mute)}
 <footer class="wrap" id="foot"></footer>
 
 <script type="module">
-import { toSlots, isNight, nightKey, nightPlans, bestAnytime, topWindows, hk, hhmm, dayLabel, delayAdvice, slotStart, SLOT } from './logic.js';
+import { toSlots, within, bestAfter, isNight, nightKey, nightPlans, bestAnytime, topWindows, hk, hhmm, dayLabel, delayAdvice, slotStart, SLOT } from './logic.js';
 {
 const $ = id => document.getElementById(id);
 const DEF = { margin: 0.60, limit: 3 };
@@ -150,29 +167,24 @@ function render() {
   document.documentElement.style.setProperty('--lvl', cur ? level(cur.p) : 'var(--line)');
   $('next').innerHTML = nx ? `Next 15 min <b class="g" style="color:var(--ink)">${c2(nx.p)}</b>` : '';
 
-  // Dishwasher
+  // Dishwasher: option 1 = night rule, option 2 = cheapest after 20:00 (no end limit)
+  const show = (k, w, delay) => {
+    if (!w) { $(k + 'Day').textContent = ''; $(k + 'T').textContent = '–'; $(k + 'Sub').textContent = 'Prices come ~14:00'; if ($(k + 'Pill')) $(k + 'Pill').hidden = true; return; }
+    $(k + 'Day').textContent = tonight(w);
+    $(k + 'T').textContent = w.start <= now ? 'Now' : hhmm(w.start);
+    $(k + 'Sub').innerHTML = `to ${hhmm(w.end)} · <b>${c2(w.avg)}</b> c`;
+    if (delay) { const d = delayAdvice(w.start, now); $(k + 'Pill').hidden = !d.hours; if (d.hours) $(k + 'Pill').textContent = `⏱ ${d.hours} h at ${hhmm(d.pressAt)}`; }
+  };
   const dw = nightPlans(slots, 16, now)[0]?.best;
-  if (dw) {
-    const d = delayAdvice(dw.start, now);
-    $('dwDay').textContent = `${tonight(dw)} · Eco 4 h`;
-    $('dwT').textContent = d.now ? 'Now' : hhmm(dw.start);
-    $('dwSub').innerHTML = `to ${hhmm(dw.end)} · <b>${c2(dw.avg)}</b> c`;
-    $('dwPill').hidden = !d.hours;
-    if (d.hours) $('dwPill').textContent = `⏱ ${d.hours} h delay at ${hhmm(d.pressAt)}`;
-  } else { $('dwT').textContent = '–'; $('dwSub').textContent = 'Prices come ~14:00'; $('dwPill').hidden = true; }
-  const quick = topWindows(slots, 6, now, 1)[0], any = bestAnytime(slots, 16, now);
-  let ex = '';
-  if (quick) ex += `<div><span class="m">Dishwasher quick 90 min</span><b>${esc(at(quick))}</b></div>`;
-  if (dw && any && any.avg < dw.avg - 0.05) ex += `<div><span class="m">Eco, cheapest any time</span><b>${esc(at(any))} · ${c2(any.avg)} c</b></div>`;
-  $('dwExtra').innerHTML = ex; $('dwExtra').hidden = !ex;
+  show('o1', dw, true);
+  show('o2', bestAfter(slots, 16, now, 20), true);
+  show('q', topWindows(slots, 6, now, 1)[0], false);
 
-  // Washing machine (40 min ≈ three 15-min slots)
-  const wm = bestAnytime(slots, 3, now);
-  if (wm) {
-    $('wmDay').textContent = `${tonight(wm)} · 40 min`;
-    $('wmT').textContent = wm.start <= now ? 'Now' : hhmm(wm.start);
-    $('wmSub').innerHTML = `to ${hhmm(wm.start + 40 * 60e3)} · <b>${c2(wm.avg)}</b> c`;
-  }
+  // Washing machine: 3 cheapest 1-hour slots, starting 07:00 or later and finishing by 22:00
+  const wl = topWindows(slots, 4, now, 3, w => within(w, 7, 22));
+  const mn = Math.min(...wl.map(w => w.avg));
+  $('wmList').innerHTML = wl.length ? wl.map(w => `<li class="${w.avg === mn ? 'top' : ''}"><span class="lt">${w.start <= now ? 'Now' : hhmm(w.start)}</span><span class="ld">${esc(dayLabel(w.start, now) === 'Tomorrow' ? 'Tmrw' : dayLabel(w.start, now))}</span><span class="lp">${c2(w.avg)}</span></li>`).join('')
+    : '<li class="ld">No daytime slot left in the published prices</li>';
 
   // Hourly averages
   const days = [hk(now).date, hk(now + 86400e3).date], avg = {};

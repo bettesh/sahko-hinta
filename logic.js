@@ -70,8 +70,8 @@ export function nightPlans(slots, n, now) {
 export const bestAnytime = (slots, n, now) => cheapest(windows(slots, n, slotStart(now)));
 
 /** The k cheapest windows that do not overlap. */
-export function topWindows(slots, n, now, k = 3) {
-  const ws = windows(slots, n, slotStart(now)).sort((a, b) => a.avg - b.avg || a.start - b.start);
+export function topWindows(slots, n, now, k = 3, keep = () => true) {
+  const ws = windows(slots, n, slotStart(now)).filter(keep).sort((a, b) => a.avg - b.avg || a.start - b.start);
   const picked = [];
   for (const w of ws) {
     if (picked.every(p => w.end <= p.start || w.start >= p.end)) picked.push(w);
@@ -106,4 +106,18 @@ export function delayAdvice(start, now) {
   if (diff <= 0) return { now: true };
   const hours = Math.floor(diff / 3600e3);
   return { hours, pressAt: start - hours * 3600e3, exactMin: Math.round(diff / 60e3) };
+}
+
+/** Cheapest n-slot window starting at/after tonight's `hour`:00 (and not before now), with no end limit. */
+export function bestAfter(slots, n, now, hour = 20) {
+  const date = hk(now - 7 * 3600e3).date; // "tonight": same rule as the page's Tonight label
+  const a = slots.find(s => { const x = hk(s.t); return x.date === date && x.h === hour && x.m === 0; });
+  const from = Math.max(slotStart(now), a ? a.t : slotStart(now));
+  return cheapest(windows(slots, n, from));
+}
+
+/** Window starts at/after `from`:00 and ends by `to`:00 on the same local day. */
+export function within(w, from, to) {
+  const a = hk(w.start), b = hk(w.end - 1);
+  return a.date === b.date && a.h >= from && (b.h < to);
 }
