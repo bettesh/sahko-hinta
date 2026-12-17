@@ -3,7 +3,7 @@
 A home-screen web app that shows:
 
 - the current Finnish spot price (15-min slots, incl. VAT 25.5 % + your margin, default 0.60 c/kWh)
-- the best **4 h Eco** slot that starts at 20:00 or later and finishes by 07:00, with the delay-timer setting, plus the cheapest 4 h at any time if that is cheaper
+- the best **4 h Eco** slot that starts at 22:00 or later and finishes by 07:00 (option 2: the cheapest 4 h starting at 20:00 or later), with the delay-timer setting, plus the cheapest 4 h at any time if that is cheaper
 - the three cheapest non-overlapping **90 min** quick-run slots, any time of day
 - a price chart for today and tomorrow, and periods at or below a "cheap" limit (default 3 c)
 

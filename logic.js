@@ -41,13 +41,14 @@ export function windows(slots, n, from = -Infinity) {
 
 const cheapest = ws => ws.reduce((b, w) => (!b || w.avg < b.avg - 1e-9 ? w : b), null);
 
-/** A window that starts at/after 20:00 and finishes by 07:00 (Helsinki time). */
+/** Night rule: a window that starts at/after NIGHT_START:00 and finishes by 07:00 (Helsinki time). */
+export const NIGHT_START = 22;
 export function isNight(w) {
   const a = hk(w.start), b = hk(w.end);
   const hs = a.h + a.m / 60, he = b.h + b.m / 60;
-  return (hs >= 20 && (he <= 7 || he > hs)) || (hs < 7 && he <= 7 && he > hs);
+  return (hs >= NIGHT_START && (he <= 7 || he > hs)) || (hs < 7 && he <= 7 && he > hs);
 }
-/** Which evening a night belongs to (date of the 20:00 that starts it). */
+/** Which evening a night belongs to (date of the evening that starts it). */
 export const nightKey = ms => hk(ms - 12 * 3600e3).date;
 
 /**
