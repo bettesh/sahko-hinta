@@ -9,8 +9,8 @@ A home-screen web app that shows:
 
 A GitHub Action (`.github/workflows/update.yml`) runs every hour. It fetches prices from
 spot-hinta.fi (porssisahko.net as a backup), saves them to `data.json`, publishes the page with GitHub Pages,
-and — once a night's prices are all known (usually ~14:00) — sends two ntfy notifications:
-a plan for tonight right away, and **"Start the dishwasher now"** scheduled for the best start time.
+and — once a night's prices are all known (usually ~14:00) — sends one ntfy notification with
+tonight's dishwasher plan.
 
 ## Files
 

@@ -38,7 +38,7 @@ else if (JSON.stringify(old.prices) !== JSON.stringify(data.prices)) {
   console.log(`data.json updated from ${data.source}: ${data.prices.length} slots, ${data.prices[0].t} .. ${data.prices.at(-1).t}`);
 } else console.log('Prices unchanged');
 
-// ---- Notifications: once per night, when the whole night's prices are known ----
+// ---- Notification: once per night, when the whole night's prices are known (plan only, no start-time alert) ----
 const now = Date.now();
 const slots = toSlots(data, MARGIN);
 const state = await readJson('state.json', { notified: {} });
@@ -60,9 +60,6 @@ for (const n of nightPlans(slots, ECO_SLOTS, now)) {
   if (any && any.avg < w.avg - 0.05)
     msg += `\nCheapest 4 h overall: ${dayLabel(any.start, now)} ${hhmm(any.start)}–${hhmm(any.end)}, avg ${c(any.avg)} c.`;
   await ntfy({ title: 'Dishwasher plan for tonight', message: msg, tags: ['zap'] });
-  const startMsg = { title: 'Start the dishwasher now', message: `Eco 4 h: ${hhmm(w.start)}–${hhmm(w.end)}, avg ${c(w.avg)} c/kWh`, tags: ['droplet'], priority: 4 };
-  if (w.start - now > 60e3) startMsg.delay = String(Math.floor(w.start / 1000));
-  await ntfy(startMsg);
   state.notified[n.key] = new Date(w.start).toISOString();
   console.log(`Notifications for night ${n.key}: start ${hhmm(w.start)}`);
 }
